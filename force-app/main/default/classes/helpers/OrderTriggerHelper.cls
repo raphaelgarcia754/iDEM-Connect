@@ -6,11 +6,7 @@ public with sharing class OrderTriggerHelper {
     List<Order> newOrds,
     Map<ID, Order> mapOldOrds
   ) {
-    List<OrderItem> ordItms = [
-      SELECT OrderId
-      FROM OrderItem
-      WHERE OrderId IN :newOrds
-    ];
+    List<OrderItem> ordItms = OrderItemSelector.getOrderIdInOrderList(newOrds);
 
     Set<Id> setOrdItmsIds = new Set<Id>();
     for (OrderItem ordItm : ordItms) {
@@ -33,5 +29,28 @@ public with sharing class OrderTriggerHelper {
         );
       }
     }
+  }
+
+  public void checkRelatedAccountRelatedOrders(List<Order> oldOrds) {
+    List<Account> relatedAccs = AccountSelector.getActiveIdInOrderList(oldOrds);
+
+    List<Order> relatedAccRelatedOrds = OrderSelector.getAccountIdInAccountList(
+      relatedAccs
+    );
+
+    for (Account relatedAcc : relatedAccs) {
+      Integer i = 0;
+      for (Order relatedAccRelatedOrd : relatedAccRelatedOrds) {
+        if (relatedAcc.Id == relatedAccRelatedOrd.AccountId) {
+          i++;
+        }
+      }
+      if (i == 1) {
+        if (relatedAcc.Active__c == true) {
+          relatedAcc.Active__c = false;
+        }
+      }
+    }
+    update relatedAccs;
   }
 }

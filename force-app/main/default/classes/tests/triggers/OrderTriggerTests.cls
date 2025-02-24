@@ -153,6 +153,110 @@ public class OrderTriggerTests {
     assertOrderStatusAfterUpdate('Draft');
   }
 
+  @isTest
+  public static void testPositiveSingleRecordBeforeDeleteRelatedOrders() {
+    // GIVEN
+    // Test data setup
+    User usr = TestDataFactory.createStandardUser();
+    TestDataFactory.createAccountsWithOrdersAndProducts(1, 10, 5);
+    assertNumberCreatedRecords(1, 10, 5);
+    List<Order> ordsToDelete = TestDataFactory.selectOneOrderPerAccount();
+    assertNumberOrdersToDelete(ordsToDelete, 1);
+
+    // WHEN
+    testRunDeleteTrigger(usr, ordsToDelete);
+
+    // THEN
+    // Verify that the Active Status of the related Account has the value true.
+    assertRelatedAccountActiveStatus(true, 1, 1);
+    // Verify that the Order has been deleted.
+    assertOrderDeleted(ordsToDelete);
+  }
+
+  @isTest
+  public static void testPositiveMultipleRecordsBeforeDeleteRelatedOrders() {
+    // GIVEN
+    // Test data setup
+    User usr = TestDataFactory.createStandardUser();
+    TestDataFactory.createAccountsWithOrdersAndProducts(20, 10, 5);
+    assertNumberCreatedRecords(20, 10, 5);
+    List<Order> ordsToDelete = TestDataFactory.selectOneOrderPerAccount();
+    assertNumberOrdersToDelete(ordsToDelete, 20);
+
+    // WHEN
+    testRunDeleteTrigger(usr, ordsToDelete);
+
+    // THEN
+    // Verify that the Active Status of each related Account has the value true.
+    assertRelatedAccountActiveStatus(true, 1, 20);
+    // Verify that the Orders have been deleted.
+    assertOrderDeleted(ordsToDelete);
+  }
+
+  @isTest
+  public static void testPositiveSingleRecordBeforeDeleteNoRelatedOrders() {
+    // GIVEN
+    // Test data setup
+    User usr = TestDataFactory.createStandardUser();
+    TestDataFactory.createAccountsWithOrdersAndProducts(1, 1, 5);
+    assertNumberCreatedRecords(1, 1, 5);
+    List<Order> ordsToDelete = TestDataFactory.selectOneOrderPerAccount();
+    assertNumberOrdersToDelete(ordsToDelete, 1);
+
+    // WHEN
+    testRunDeleteTrigger(usr, ordsToDelete);
+
+    // THEN
+    // Verify that the Active Status of the related Account has the value false.
+    assertRelatedAccountActiveStatus(false, 1, 1);
+    // Verify that the Order has been deleted.
+    assertOrderDeleted(ordsToDelete);
+  }
+
+  @isTest
+  public static void testPositiveMultipleRecordsBeforeDeleteNoRelatedOrders() {
+    // GIVEN
+    // Test data setup
+    User usr = TestDataFactory.createStandardUser();
+    TestDataFactory.createAccountsWithOrdersAndProducts(20, 1, 5);
+    assertNumberCreatedRecords(20, 1, 5);
+    List<Order> ordsToDelete = TestDataFactory.selectOneOrderPerAccount();
+    assertNumberOrdersToDelete(ordsToDelete, 20);
+
+    // WHEN
+    testRunDeleteTrigger(usr, ordsToDelete);
+
+    // THEN
+    // Verify that the Active Status of each related Account has the value false.
+    assertRelatedAccountActiveStatus(false, 1, 20);
+    // Verify that the Orders have been deleted.
+    assertOrderDeleted(ordsToDelete);
+  }
+
+  @isTest
+  public static void testPositiveMultipleRecordsBeforeDeleteSomeRelatedOrders() {
+    // GIVEN
+    // Test data setup
+    User usr = TestDataFactory.createStandardUser();
+    TestDataFactory.createAccountsWithOrdersAndProducts(20, 10, 5);
+    assertNumberCreatedRecords(20, 10, 5);
+    TestDataFactory.deleteAllOrdersButOneForAccounts(10);
+    assertNumberAccountsWithOneOrder(10);
+    List<Order> ordsToDelete = TestDataFactory.selectOneOrderPerAccount();
+    assertNumberOrdersToDelete(ordsToDelete, 20);
+
+    // WHEN
+    testRunDeleteTrigger(usr, ordsToDelete);
+
+    // THEN
+    // Verify that the Active Status of the 10 first Accounts has the value false.
+    assertRelatedAccountActiveStatus(false, 1, 10);
+    // Verify that the Active Status of the 10 other Accounts has the value true.
+    assertRelatedAccountActiveStatus(true, 11, 20);
+    // Verify that the Orders have been deleted.
+    assertOrderDeleted(ordsToDelete);
+  }
+
   // TEST CLASS METHODS
 
   private static void assertNumberCreatedRecords(
@@ -160,10 +264,10 @@ public class OrderTriggerTests {
     Integer numOrdsPerAcc,
     Integer numOrdItmsPerOrd
   ) {
-    List<Account> accs = [SELECT Id FROM Account];
-    List<Order> ords = [SELECT AccountId FROM Order];
-    List<OrderItem> ordItms = [SELECT OrderId FROM OrderItem];
+    List<Account> accs = AccountSelector.get();
+    List<Order> ords = OrderSelector.getAccountId();
     List<Order> ordsPerAcc = new List<Order>();
+    List<OrderItem> ordItms = OrderItemSelector.getOrderId();
     List<OrderItem> ordItmsPerOrd = new List<OrderItem>();
 
     Assert.areEqual(
@@ -172,23 +276,20 @@ public class OrderTriggerTests {
       'Expected number of Accounts should be ' + numAccs + '.'
     );
 
-    for (Account acc : accs) {
-      for (Order ord : ords) {
-        if (ord.AccountId == acc.id) {
-          ordsPerAcc.add(ord);
-        }
-      }
+    for (Integer i = 0; i < accs.size(); i++) {
+      TestUtils.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
       Assert.areEqual(
         numOrdsPerAcc,
         ordsPerAcc.size(),
         'Expected number of Orders per Account should be ' + numOrdsPerAcc + '.'
       );
-      for (Order ordPerAcc : ordsPerAcc) {
-        for (OrderItem ordItm : ordItms) {
-          if (ordItm.OrderId == ordPerAcc.id) {
-            ordItmsPerOrd.add(ordItm);
-          }
-        }
+      for (Integer j = 0; j < ordsPerAcc.size(); j++) {
+        TestUtils.getListOrderItemsPerOrder(
+          ordsPerAcc,
+          ordItms,
+          ordItmsPerOrd,
+          j
+        );
         Assert.areEqual(
           numOrdItmsPerOrd,
           ordItmsPerOrd.size(),
@@ -229,28 +330,25 @@ public class OrderTriggerTests {
   }
 
   private static void assertNumberAccountsWithNoOrderProducts(Integer numAccs) {
-    List<Account> accs = [SELECT Id FROM Account];
-    List<Order> ords = [SELECT AccountId FROM Order];
-    List<OrderItem> ordItms = [SELECT OrderId FROM OrderItem];
+    List<Account> accs = AccountSelector.get();
+    List<Order> ords = OrderSelector.getAccountId();
     List<Order> ordsPerAcc = new List<Order>();
+    List<OrderItem> ordItms = OrderItemSelector.getOrderId();
     List<OrderItem> ordItmsPerOrd = new List<OrderItem>();
     List<Order> ordsWithNoItms = new List<Order>();
     Integer i = 0;
 
-    for (Account acc : accs) {
-      for (Order ord : ords) {
-        if (ord.AccountId == acc.id) {
-          ordsPerAcc.add(ord);
-        }
-      }
-      for (Order ordPerAcc : ordsPerAcc) {
-        for (OrderItem ordItm : ordItms) {
-          if (ordItm.OrderId == ordPerAcc.id) {
-            ordItmsPerOrd.add(ordItm);
-          }
-        }
+    for (Integer j = 0; j < accs.size(); j++) {
+      TestUtils.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
+      for (Integer k = 0; k < ordsPerAcc.size(); k++) {
+        TestUtils.getListOrderItemsPerOrder(
+          ordsPerAcc,
+          ordItms,
+          ordItmsPerOrd,
+          j
+        );
         if (ordItmsPerOrd.size() == 0) {
-          ordsWithNoItms.add(ordPerAcc);
+          ordsWithNoItms.add(ordsPerAcc[k]);
         }
         ordItmsPerOrd.clear();
       }
@@ -264,6 +362,38 @@ public class OrderTriggerTests {
       numAccs,
       i,
       'The number of Accounts with no Order Products should be ' + numAccs + '.'
+    );
+  }
+
+  private static void assertNumberAccountsWithOneOrder(Integer numAccs) {
+    List<Account> accs = AccountSelector.get();
+    List<Order> ords = OrderSelector.getAccountId();
+    List<Order> ordsPerAcc = new List<Order>();
+    Integer i = 0;
+
+    for (Integer j = 0; j < accs.size(); j++) {
+      TestUtils.getListOrdersPerAccount(accs, ords, ordsPerAcc, j);
+      if (ordsPerAcc.size() == 1) {
+        i++;
+      }
+      ordsPerAcc.clear();
+    }
+
+    Assert.areEqual(
+      numAccs,
+      i,
+      'The number of Accounts with one Order should be ' + numAccs + '.'
+    );
+  }
+
+  private static void assertNumberOrdersToDelete(
+    List<Order> ordsToDelete,
+    Integer numOrdsToDelete
+  ) {
+    Assert.areEqual(
+      numOrdsToDelete,
+      ordsToDelete.size(),
+      'The number of Orders to be deleted should be ' + numOrdsToDelete + '.'
     );
   }
 
@@ -303,6 +433,19 @@ public class OrderTriggerTests {
     }
   }
 
+  private static void testRunDeleteTrigger(User usr, List<Order> ordsToDelete) {
+    System.runAs(usr) {
+      String userId = UserInfo.getUserId();
+      for (Order ordToDelete : ordsToDelete) {
+        ordToDelete.OwnerId = userId;
+      }
+      update ordsToDelete;
+      Test.startTest();
+      delete ordsToDelete;
+      Test.stopTest();
+    }
+  }
+
   private static void assertErrorMessage(Exception e, String message) {
     Assert.isTrue(
       e.getMessage().contains(message),
@@ -311,10 +454,7 @@ public class OrderTriggerTests {
   }
 
   private static void assertOrderStatusAfterUpdate(String status) {
-    List<Order> updatedOrds = [
-      SELECT Status
-      FROM Order
-    ];
+    List<Order> updatedOrds = OrderSelector.getStatus();
 
     for (Order updatedOrd : updatedOrds) {
       Assert.areEqual(
@@ -323,5 +463,36 @@ public class OrderTriggerTests {
         'Expected status should be ' + status + '.'
       );
     }
+  }
+
+  private static void assertRelatedAccountActiveStatus(
+    Boolean status,
+    Integer firstAcc,
+    Integer lastAcc
+  ) {
+    List<Account> relatedAccs = AccountSelector.getActive();
+
+    for (Integer i = (firstAcc - 1); i < lastAcc; i++) {
+      Account relatedAcc = relatedAccs[i];
+      Assert.areEqual(
+        status,
+        relatedAcc.Active__c,
+        'Expected value for the Active field of Account at the index ' +
+          i +
+          ' should be ' +
+          status +
+          '.'
+      );
+    }
+  }
+
+  private static void assertOrderDeleted(List<Order> ordsToDelete) {
+    List<Order> deletedOrds = OrderSelector.getIdInOrderList(ordsToDelete);
+
+    Assert.areEqual(
+      0,
+      deletedOrds.size(),
+      'The Order(s) should have been deleted.'
+    );
   }
 }

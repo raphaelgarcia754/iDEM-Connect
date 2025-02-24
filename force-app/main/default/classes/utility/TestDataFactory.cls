@@ -4,6 +4,13 @@
  */
 @isTest
 public class TestDataFactory {
+  /**
+   * This test utility method returns a Standard User with a unique UserName
+   * to use with runAs methods.
+   *
+   * @return the user created
+   *
+   */
   public static User createStandardUser() {
     // Create a unique UserName.
     String uniqueUserName =
@@ -26,6 +33,16 @@ public class TestDataFactory {
     return usr;
   }
 
+  /**
+   * This test utility method inserts Accounts with related Orders per Account
+   * and related Order Products per Order according to numerical values ​​passed as
+   * parameters.
+   *
+   * @param  numAccts         the number of Accounts to be inserted
+   * @param  numOrdsPerAcc    the number of Orders per Account to be inserted
+   * @param  numOrdItmsPerOrd the number of Order Products per Account to be inserted
+   *
+   */
   public static void createAccountsWithOrdersAndProducts(
     Integer numAccs,
     Integer numOrdsPerAcc,
@@ -59,8 +76,17 @@ public class TestDataFactory {
     insert ordItms;
   }
 
+  /**
+   * This test utility method returns a list of Orders whose Status has
+   * been changed to "Activated".
+   *
+   * The list was first retrieved from the database.
+   *
+   * @return the list of Orders with the Status "Activated"
+   *
+   */
   public static List<Order> activateOrder() {
-    List<Order> ordsToActivate = [SELECT Status FROM Order];
+    List<Order> ordsToActivate = OrderSelector.getStatus();
 
     for (Order ordToActivate : ordsToActivate) {
       ordToActivate.Status = 'Activated';
@@ -68,8 +94,17 @@ public class TestDataFactory {
     return ordsToActivate;
   }
 
+  /**
+   * This test utility method returns a list of Orders whose Start Date
+   * has been changed to 02/01/2025.
+   *
+   * The list was first retrieved from the database.
+   *
+   * @return the list of Orders with modified Start Date
+   *
+   */
   public static List<Order> updateOrderStartDate() {
-    List<Order> ordsToUpdate = [SELECT EffectiveDate, Status FROM Order];
+    List<Order> ordsToUpdate = OrderSelector.getEffectiveDateStatus();
 
     for (Order ordToUpdate : ordsToUpdate) {
       ordToUpdate.EffectiveDate = date.newInstance(2025, 2, 1);
@@ -77,30 +112,96 @@ public class TestDataFactory {
     return ordsToUpdate;
   }
 
+  /**
+   * This test utility method deletes all Order Products related to a number of
+   * Accounts according to a numerical value ​​passed as a parameter.
+   *
+   * The list was first retrieved from the database.
+   *
+   * @param numAccs the number of Accounts whose related Order Products must be deleted
+   *
+   */
   public static void deleteAllOrdersProductsForAccounts(Integer numAccs) {
-    List<Account> accs = [
-      SELECT Id
-      FROM Account
-      LIMIT :numAccs
-    ];
+    List<Account> accs = AccountSelector.getLimitedNumber(numAccs);
 
-    List<Order> ords = [SELECT AccountId FROM Order WHERE AccountId IN :accs];
+    List<Order> ords = OrderSelector.getAccountIdInAccountList(accs);
 
-    List<OrderItem> ordItms = [
-      SELECT OrderId
-      FROM OrderItem
-      WHERE OrderId IN :ords
-    ];
+    List<OrderItem> ordItms = OrderItemSelector.getOrderIdInOrderList(ords);
 
     delete ordItms;
   }
 
+  /**
+   * This test utility method returns a list of Orders consisting of the first
+   * Order of each Account.
+   *
+   * @return the list of each Account's first Order
+   *
+   */
+  public static List<Order> selectOneOrderPerAccount() {
+    List<Order> ords = OrderSelector.getAccountId();
+
+    List<Account> relatedAccs = AccountSelector.getOrderRelated();
+    List<Order> ordsPerAcc = new List<Order>();
+    List<Order> listOneOrdPerAcc = new List<Order>();
+
+    for (Account relatedAcc : relatedAccs) {
+      for (Order ord : ords) {
+        if (ord.AccountId == relatedAcc.Id) {
+          ordsPerAcc.add(ord);
+        }
+      }
+      listOneOrdPerAcc.add(ordsPerAcc[0]);
+      ordsPerAcc.clear();
+    }
+    return listOneOrdPerAcc;
+  }
+
+  /**
+   * This test utility method deletes all Orders but one related to a number of
+   * Accounts according to a numerical value ​​passed as a parameter.
+   *
+   * @param numAccs the number of Accounts whose related Order but one must be deleted
+   *
+   */
+  public static void deleteAllOrdersButOneForAccounts(Integer numAccs) {
+    List<Account> accs = AccountSelector.getLimitedNumber(numAccs);
+
+    List<Order> ords = OrderSelector.getAccountIdInAccountList(accs);
+    List<Order> ordsPerAcc = new List<Order>();
+    List<Order> ordsToDelete = new List<Order>();
+
+    for (Integer i = 0; i < accs.size(); i++) {
+      TestUtils.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
+      for (Integer j = 1; j < ordsPerAcc.size(); j++) {
+        ordsToDelete.add(ordsPerAcc[j]);
+      }
+      ordsPerAcc.clear();
+    }
+
+    delete ordsToDelete;
+  }
+
+  /**
+   * This test utility method returns a Product according to a String value for its
+   * name ​​passed as a parameter.
+   *
+   * @return the created Product
+   *
+   */
   public static Product2 createProductData(String productName) {
     // Create a Product.
     Product2 pdt = new Product2(Name = productName);
     return pdt;
   }
 
+  /**
+   * This test utility method returns a Pricebook Entry according to an Id value for its
+   * related Product ​​passed as a parameter.
+   *
+   * @return the created Pricebook Entry
+   *
+   */
   public static PricebookEntry createPricebookEntryData(Id productId) {
     // Create a Pricebook Entry related to a Product.
     PricebookEntry pbe = new PricebookEntry(
@@ -112,11 +213,25 @@ public class TestDataFactory {
     return pbe;
   }
 
+  /**
+   * This test utility method returns an Account according to a String value for its
+   * name ​​passed as a parameter.
+   *
+   * @return the created Account
+   *
+   */
   public static Account createAccountData(String accountName) {
     Account acc = new Account(Name = accountName, Active__c = true);
     return acc;
   }
 
+  /**
+   * This test utility method returns an Order according to a String value for its
+   * Status and an Id value for its related Account ​​passed as parameters.
+   *
+   * @return the created Order
+   *
+   */
   public static Order createOrderData(String status, Id accountId) {
     Order ord = new Order(
       AccountId = accountId,
@@ -127,6 +242,13 @@ public class TestDataFactory {
     return ord;
   }
 
+  /**
+   * This test utility method returns an Order Product according to an Id value for its
+   * related Pricebook Entry and an Id value for its related Order ​​passed as parameters.
+   *
+   * @return the created Order Product
+   *
+   */
   public static OrderItem createOrderProductData(
     Id priceBookEntryId,
     Id orderId

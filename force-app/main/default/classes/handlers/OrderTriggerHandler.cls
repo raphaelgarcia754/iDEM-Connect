@@ -12,4 +12,7 @@ public with sharing class OrderTriggerHandler {
   public void beforeUpdate(List<Order> newOrds, Map<ID, Order> mapOldOrds) {
     helper.checkRelatedOrderProducts(newOrds, mapOldOrds);
   }
+  public void beforeDelete(List<Order> oldOrds) {
+    helper.checkRelatedAccountRelatedOrders(oldOrds);
+  }
 }
