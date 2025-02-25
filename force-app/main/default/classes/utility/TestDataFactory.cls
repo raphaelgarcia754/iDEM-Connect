@@ -77,6 +77,28 @@ public class TestDataFactory {
   }
 
   /**
+   * This test utility method inserts Accounts with one related Task
+   * per Account according to a numerical value ​​passed as a parameter.
+   *
+   * @param  numAccs the number of Accounts to be inserted
+   *
+   */
+  public static void createAccountsWithTask(Integer numAccs) {
+    List<Account> accs = new List<Account>();
+    List<Task> tsks = new List<Task>();
+    for (Integer i = 0; i < numAccs; i++) {
+      Account acc = createAccountData('Test account ' + i);
+      accs.add(acc);
+    }
+    insert accs;
+    for (Account acc : accs) {
+      Task tsk = createTaskData(acc.id);
+      tsks.add(tsk);
+    }
+    insert tsks;
+  }
+
+  /**
    * This test utility method returns a list of Orders whose Status has
    * been changed to "Activated".
    *
@@ -183,6 +205,36 @@ public class TestDataFactory {
   }
 
   /**
+   * This test utility method deactivate Accounts according to a numerical
+   * value ​​passed as a parameter.
+   *
+   * @param numAccs the number of Accounts to be deactivated
+   *
+   */
+  public static void deactivateAccounts(Integer numAccs) {
+    List<Account> accs = AccountSelector.getActive();
+    for (Integer i = 0; i < numAccs; i++) {
+      accs[i].Active__c = false;
+    }
+    update accs;
+  }
+
+  /**
+   * This test utility method updates the Type field of Tasks to 'Other' according
+   * to a numerical value ​​passed as a parameter.
+   *
+   * @param numTsks the number of Tasks whose Type field must be updated
+   *
+   */
+  public static void updateTypeField(Integer numTsks) {
+    List<Task> tsks = TaskSelector.getType();
+    for (Integer i = 0; i < numTsks; i++) {
+      tsks[i].Type = 'Other';
+    }
+    update tsks;
+  }
+
+  /**
    * This test utility method returns a Product according to a String value for its
    * name ​​passed as a parameter.
    *
@@ -260,5 +312,25 @@ public class TestDataFactory {
       UnitPrice = 100
     );
     return ordItm;
+  }
+
+  /**
+   * This test utility method returns a Task according to an Id value for its
+   * related Account ​​passed as a parameter.
+   *
+   * @return the created Task
+   *
+   */
+  public static Task createTaskData(Id accountId) {
+    Task tsk = new Task(
+      WhatId = accountId,
+      Type = 'Call',
+      Subject = 'TestCall',
+      Status = 'Not Started',
+      Priority = 'Normal',
+      IsReminderSet = true,
+      ReminderDateTime = DateTime.now().addDays(5)
+    );
+    return tsk;
   }
 }

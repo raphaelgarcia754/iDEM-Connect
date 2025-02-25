@@ -284,7 +284,7 @@ public class OrderTriggerTests {
         'Expected number of Orders per Account should be ' + numOrdsPerAcc + '.'
       );
       for (Integer j = 0; j < ordsPerAcc.size(); j++) {
-        TestUtil.getListOrderItemsPerOrder(
+        TestUtil.getListOrderProductsPerOrder(
           ordsPerAcc,
           ordItms,
           ordItmsPerOrd,
@@ -339,13 +339,13 @@ public class OrderTriggerTests {
     Integer i = 0;
 
     for (Integer j = 0; j < accs.size(); j++) {
-      TestUtil.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
+      TestUtil.getListOrdersPerAccount(accs, ords, ordsPerAcc, j);
       for (Integer k = 0; k < ordsPerAcc.size(); k++) {
-        TestUtil.getListOrderItemsPerOrder(
+        TestUtil.getListOrderProductsPerOrder(
           ordsPerAcc,
           ordItms,
           ordItmsPerOrd,
-          j
+          k
         );
         if (ordItmsPerOrd.size() == 0) {
           ordsWithNoItms.add(ordsPerAcc[k]);

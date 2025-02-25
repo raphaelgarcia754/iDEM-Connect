@@ -12,7 +12,7 @@ public with sharing class TestUtil {
     }
   }
 
-  public static void getListOrderItemsPerOrder(
+  public static void getListOrderProductsPerOrder(
     list<Order> ordsPerAcc,
     list<OrderItem> ordItms,
     list<OrderItem> ordItmsPerOrd,
