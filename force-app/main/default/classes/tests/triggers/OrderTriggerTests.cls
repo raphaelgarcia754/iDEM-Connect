@@ -277,14 +277,14 @@ public class OrderTriggerTests {
     );
 
     for (Integer i = 0; i < accs.size(); i++) {
-      TestUtils.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
+      TestUtil.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
       Assert.areEqual(
         numOrdsPerAcc,
         ordsPerAcc.size(),
         'Expected number of Orders per Account should be ' + numOrdsPerAcc + '.'
       );
       for (Integer j = 0; j < ordsPerAcc.size(); j++) {
-        TestUtils.getListOrderItemsPerOrder(
+        TestUtil.getListOrderItemsPerOrder(
           ordsPerAcc,
           ordItms,
           ordItmsPerOrd,
@@ -339,9 +339,9 @@ public class OrderTriggerTests {
     Integer i = 0;
 
     for (Integer j = 0; j < accs.size(); j++) {
-      TestUtils.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
+      TestUtil.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
       for (Integer k = 0; k < ordsPerAcc.size(); k++) {
-        TestUtils.getListOrderItemsPerOrder(
+        TestUtil.getListOrderItemsPerOrder(
           ordsPerAcc,
           ordItms,
           ordItmsPerOrd,
@@ -372,7 +372,7 @@ public class OrderTriggerTests {
     Integer i = 0;
 
     for (Integer j = 0; j < accs.size(); j++) {
-      TestUtils.getListOrdersPerAccount(accs, ords, ordsPerAcc, j);
+      TestUtil.getListOrdersPerAccount(accs, ords, ordsPerAcc, j);
       if (ordsPerAcc.size() == 1) {
         i++;
       }

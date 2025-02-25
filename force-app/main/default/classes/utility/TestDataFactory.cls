@@ -172,7 +172,7 @@ public class TestDataFactory {
     List<Order> ordsToDelete = new List<Order>();
 
     for (Integer i = 0; i < accs.size(); i++) {
-      TestUtils.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
+      TestUtil.getListOrdersPerAccount(accs, ords, ordsPerAcc, i);
       for (Integer j = 1; j < ordsPerAcc.size(); j++) {
         ordsToDelete.add(ordsPerAcc[j]);
       }

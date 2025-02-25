@@ -1,4 +1,4 @@
-public with sharing class TestUtils {
+public with sharing class TestUtil {
   public static void getListOrdersPerAccount(
     list<Account> accs,
     list<Order> ords,
