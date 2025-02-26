@@ -1,3 +1,7 @@
+/**
+ * This selector class contains methods with SOQL queries for Orders.
+ *
+ */
 public with sharing class OrderSelector {
   public static List<Order> getAccountId() {
     return [SELECT AccountId FROM Order];

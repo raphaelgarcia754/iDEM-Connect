@@ -1,3 +1,7 @@
+/**
+ * This selector class contains methods with SOQL queries for Accounts.
+ *
+ */
 public with sharing class AccountSelector {
   public static list<Account> get() {
     return [
@@ -6,11 +10,15 @@ public with sharing class AccountSelector {
     ];
   }
 
-  public static list<Account> getLimitedNumber(Integer limitNum) {
+  public static list<Account> getLimitedNumber(
+    Integer limitNum,
+    Integer offsetNum
+  ) {
     return [
       SELECT Id
       FROM Account
       LIMIT :limitNum
+      OFFSET :offsetNum
     ];
   }
 

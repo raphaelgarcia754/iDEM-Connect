@@ -1,4 +1,16 @@
+/**
+ * This service class contains a method for Accounts.
+ *
+ */
 public with sharing class AccountService {
+  /**
+   * This service class updates the Active field to the value false for Accounts with
+   * only one related Order.
+   * It runs in an Unit of Work.
+   *
+   * @param oldOrds the list of the old versions of the Orders in the trigger context
+   *
+   */
   public static void updateActiveFieldToFalseForAccountsWhenOneRelatedOrder(
     List<Order> oldOrds
   ) {

@@ -1,5 +1,13 @@
+/**
+ * This test class contains a positive tests for the batch scheduler.
+ *
+ */
 @isTest
 private class AddCallTaskToAccountsScheduledBatchTests {
+  /**
+   * This test method verifies that the correct scheduled Batch Job is executed.
+   *
+   */
   @isTest
   static void testScheduledJob() {
     // GIVEN

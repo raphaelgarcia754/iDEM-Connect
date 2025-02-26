@@ -1,3 +1,7 @@
+/**
+ * This selector class contains methods with SOQL queries for Tasks.
+ *
+ */
 public with sharing class TaskSelector {
   public static List<Task> getType() {
     return [

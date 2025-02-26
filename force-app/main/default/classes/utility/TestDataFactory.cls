@@ -136,15 +136,19 @@ public class TestDataFactory {
 
   /**
    * This test utility method deletes all Order Products related to a number of
-   * Accounts according to a numerical value ​​passed as a parameter.
+   * Accounts according to numerical values ​​passed as parameters.
    *
    * The list was first retrieved from the database.
    *
    * @param numAccs the number of Accounts whose related Order Products must be deleted
+   * @param offset  the starting row in the result set returned by a query
    *
    */
-  public static void deleteAllOrdersProductsForAccounts(Integer numAccs) {
-    List<Account> accs = AccountSelector.getLimitedNumber(numAccs);
+  public static void deleteAllOrdersProductsForAccounts(
+    Integer numAccs,
+    Integer offset
+  ) {
+    List<Account> accs = AccountSelector.getLimitedNumber(numAccs, offset);
 
     List<Order> ords = OrderSelector.getAccountIdInAccountList(accs);
 
@@ -181,13 +185,17 @@ public class TestDataFactory {
 
   /**
    * This test utility method deletes all Orders but one related to a number of
-   * Accounts according to a numerical value ​​passed as a parameter.
+   * Accounts according to numerical values ​​passed as parameters.
    *
    * @param numAccs the number of Accounts whose related Order but one must be deleted
+   * @param offset  the starting row in the result set returned by a query
    *
    */
-  public static void deleteAllOrdersButOneForAccounts(Integer numAccs) {
-    List<Account> accs = AccountSelector.getLimitedNumber(numAccs);
+  public static void deleteAllOrdersButOneForAccounts(
+    Integer numAccs,
+    Integer offset
+  ) {
+    List<Account> accs = AccountSelector.getLimitedNumber(numAccs, offset);
 
     List<Order> ords = OrderSelector.getAccountIdInAccountList(accs);
     List<Order> ordsPerAcc = new List<Order>();

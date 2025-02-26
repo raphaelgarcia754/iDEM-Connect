@@ -1,5 +1,17 @@
+/**
+ * This service class contains a method for Tasks.
+ *
+ */
 public with sharing class TaskService {
-  public static void insertCallTasksForInactiveAccounts(
+  /**
+   * This service class inserts a Call Task for each inactive Account in a list, only
+   * if the Account doesn't already have a Call Task.
+   * It runs in an Unit of Work.
+   *
+   * @param listAccs the list of Accounts
+   *
+   */
+  public static void insertCallTaskForInactiveAccountsNoCallTask(
     List<Account> listAccs
   ) {
     fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
