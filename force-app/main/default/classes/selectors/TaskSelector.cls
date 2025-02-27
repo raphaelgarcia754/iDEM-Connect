@@ -3,6 +3,13 @@
  *
  */
 public with sharing class TaskSelector {
+  /**
+   * This selector method contains an SOQL query to get the Type field from
+   * Tasks.
+   * 
+   * @return a list of Tasks
+   *
+   */
   public static List<Task> getType() {
     return [
       SELECT Type
@@ -10,6 +17,13 @@ public with sharing class TaskSelector {
     ];
   }
 
+  /**
+   * This selector method contains an SOQL query to get all useful fields
+   * from Call type Tasks when their subject is not related to tests.
+   *
+   * @return a list of Tasks
+   * 
+   */
   public static List<Task> getAllDataTypeCallSubjectNotTest() {
     return [
       SELECT
@@ -26,6 +40,14 @@ public with sharing class TaskSelector {
     ];
   }
 
+  /**
+   * This selector method contains an SOQL query to get Call type Tasks related
+   * Account Ids when they are in a list of Accounts.
+   *
+   * @return a list of Tasks
+   * @param listAccs the list of Accounts
+   *
+   */
   public static List<Task> getWhatIdInAccountListTypeCall(
     List<Account> listAccs
   ) {
